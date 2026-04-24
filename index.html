@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>SwasthMind</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body { font-family: system-ui; }
+    .page { display: none; }
+    .active { display: block; }
+  </style>
+</head>
+
+<body class="bg-gray-100">
+
+
+<div class="flex h-screen">
+
+  <!-- SIDEBAR -->
+  <div class="w-64 bg-white shadow-lg p-6">
+    <h1 class="text-2xl font-bold mb-8">SwasthMind</h1>
+
+    <div class="space-y-5 text-gray-600">
+      <div onclick="showPage('home')" class="cursor-pointer">🏠 Home</div>
+      <div onclick="showPage('chat')" class="cursor-pointer">💬 ChatBox</div>
+      <div onclick="showPage('live')" class="cursor-pointer">🎥 Live Session</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="flex-1 p-6 overflow-auto">
+
+    <!-- ================= HOME ================= -->
+    <div id="home" class="page active">
+
+      <div class="grid grid-cols-3 gap-6">
+
+        <!-- Mood -->
+        <div class="bg-white p-5 rounded-2xl shadow">
+          <h2 class="font-semibold mb-3">Mood Today</h2>
+
+          <input type="range" min="1" max="5" value="3" id="moodSlider" class="w-full">
+          <p id="moodText" class="mt-3 text-gray-600">😐 Neutral</p>
+
+          <div class="mt-4 text-sm text-gray-500">
+            Track your daily emotional state
+          </div>
+        </div>
+
+        <!-- Insight -->
+        <div class="bg-white p-5 rounded-2xl shadow">
+          <h2 class="font-semibold mb-3">🧠 Insight</h2>
+          <p id="insight" class="text-gray-600">
+            Move the slider to get insights
+          </p>
+        </div>
+
+        <!-- Reminder -->
+        <div class="bg-white p-5 rounded-2xl shadow">
+          <h2 class="font-semibold mb-3">📊 Reminder</h2>
+          <ul class="text-gray-600 text-sm space-y-2">
+            <li>• Meditation</li>
+            <li>• Breathing</li>
+            <li>• Journal</li>
+          </ul>
+        </div>
+
+        <!-- Line Chart -->
+        <div class="bg-white p-5 rounded-2xl shadow col-span-2">
+          <canvas id="myChart"></canvas>
+        </div>
+
+        <!-- Pie Chart -->
+        <div class="bg-white p-5 rounded-2xl shadow">
+          <canvas id="pieChart"></canvas>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ================= CHAT ================= -->
+    <div id="chat" class="page">
+
+      <div id="chatBox" class="h-[70vh] overflow-y-auto space-y-4 mb-4">
+        <div class="bg-white p-3 rounded-xl shadow w-fit">
+          Hey! How are you feeling today? 😊
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <input id="input" class="flex-1 border p-3 rounded-full" placeholder="Type message..." />
+        <button onclick="sendMsg()" class="bg-blue-500 text-white px-5 rounded-full">
+          Send
+        </button>
+      </div>
+
+    </div>
+
+    <!-- ================= LIVE SESSION ================= -->
+    <div id="live" class="page">
+
+      <h2 class="text-xl font-bold mb-4">Book a Session</h2>
+
+      <div class="grid grid-cols-3 gap-6">
+
+        <!-- Doctors -->
+        <div class="bg-white p-5 rounded-2xl shadow">
+          <h3 class="font-semibold">Dr. Ananya Sharma</h3>
+          <p class="text-sm text-gray-500">Clinical Psychologist</p>
+          <p class="mt-2 text-sm">Speciality: Anxiety & Stress</p>
+
+          <button onclick="selectDoc('Dr. Ananya Sharma')" 
+            class="mt-4 bg-blue-500 text-white px-4 py-2 rounded-xl w-full">
+            Select
+          </button>
+        </div>
+
+
+        <div class="bg-white p-5 rounded-2xl shadow">
+          <h3 class="font-semibold">Dr. Rohan Mehta</h3>
+          <p class="text-sm text-gray-500">Counselling Psychologist</p>
+          <p class="mt-2 text-sm">Speciality: Relationships</p>
+
+          <button onclick="selectDoc('Dr. Rohan Mehta')" 
+            class="mt-4 bg-blue-500 text-white px-4 py-2 rounded-xl w-full">
+            Select
+          </button>
+        </div>
+
+
+        <div class="bg-white p-5 rounded-2xl shadow">
+          <h3 class="font-semibold">Dr. Neha Kapoor</h3>
+          <p class="text-sm text-gray-500">Therapist</p>
+          <p class="mt-2 text-sm">Speciality: Depression Support</p>
+
+          <button onclick="selectDoc('Dr. Neha Kapoor')" 
+            class="mt-4 bg-blue-500 text-white px-4 py-2 rounded-xl w-full">
+            Select
+          </button>
+        </div>
+
+      <!-- Booking Panel -->
+      <div class="col-span-3 bg-white p-6 rounded-2xl shadow mt-4">
+
+        <h3 class="text-lg font-semibold mb-4">Session Booking</h3>
+
+        <p class="text-gray-600 mb-3">
+          Selected Psychologist: <span id="selectedDoc" class="font-semibold">None</span>
+        </p>
+
+        <div class="grid grid-cols-3 gap-4">
+
+          <!-- Date -->
+          <div>
+            <label class="text-sm text-gray-500">Choose Date</label>
+            <input type="date" class="w-full border p-2 rounded-lg mt-1">
+          </div>
+
+          <!-- Time -->
+          <div>
+            <label class="text-sm text-gray-500">Choose Time</label>
+            <select class="w-full border p-2 rounded-lg mt-1">
+              <option>10:00 AM</option>
+              <option>12:00 PM</option>
+              <option>3:00 PM</option>
+              <option>6:00 PM</option>
+            </select>
+          </div>
+
+          <!-- Type -->
+          <div>
+            <label class="text-sm text-gray-500">Session Type</label>
+            <select class="w-full border p-2 rounded-lg mt-1">
+              <option>Video Call</option>
+              <option>Audio Call</option>
+              <option>Chat Session</option>
+            </select>
+          </div>
+
+        </div>
+
+        <button onclick="confirmBooking()" class="mt-6 bg-green-500 text-white px-6 py-3 rounded-xl">
+          Confirm Booking
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function confirmBooking() {
+    const doc = document.getElementById("selectedDoc").innerText;
+
+    if (doc === "None") {
+      alert("Please select a psychologist first!");
+      return;
+    }
+
+    const notification = document.getElementById("notification");
+
+    notification.innerText = `✅ Session booked with ${doc}`;
+    notification.classList.remove("hidden");
+
+    setTimeout(() => {
+      notification.classList.add("hidden");
+    }, 3000);
+  }
+  // PAGE SWITCH
+  function showPage(pageId) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+  }
+
+  // MOOD
+  const moods = ["😞 Sad","😟 Low","😐 Neutral","😊 Good","😁 Happy"];
+  const slider = document.getElementById("moodSlider");
+  const moodText = document.getElementById("moodText");
+  const insight = document.getElementById("insight");
+
+  function getInsight(v) {
+    if (v <= 1) return "Don't Worry I'm here for you 💙";
+    if (v == 2) return "You seem low today 🌿 take rest and slow down 🌿";
+    if (v == 3) return "Stable mood ⚖️ maintain your routine ⚖️";
+    return "Positive energy 🔥 great day to be productive 🔥";
+  }
+
+  slider.oninput = () => {
+    let v = slider.value;
+    moodText.innerText = moods[v-1];
+    insight.innerText = getInsight(v);
+
+  };
+
+  // CHART
+  const chart = new Chart(document.getElementById("myChart"), {
+    type: 'line',
+    data: {
+      labels: ['😣','😞','😐','☺️','😀'],
+      datasets: [{ data: [2,8,0,5,85], borderColor:'#3b82f6' }]
+    }
+  });
+
+  const pieChart = new Chart(document.getElementById("pieChart"), {
+    type: 'pie',
+    data: {
+      labels: ['Study','Exercise','Hobby'],
+      datasets: [{
+        data: [65,20,15],
+        backgroundColor: ['#2D8BBA','#41B8D5','#6CE5E8']
+      }]
+    }
+  });
+
+  // CHAT
+  function sendMsg() {
+    const input = document.getElementById("input");
+    const chat = document.getElementById("chatBox");
+
+    if (!input.value.trim()) return;
+
+    const userMsg = document.createElement("div");
+    userMsg.className = "bg-blue-500 text-white p-3 rounded-xl w-fit ml-auto";
+    userMsg.innerText = input.value;
+    chat.appendChild(userMsg);
+
+    setTimeout(() => {
+      const bot = document.createElement("div");
+      bot.className = "bg-white p-3 rounded-xl shadow w-fit";
+      const replies = [
+        "I hear you. Want to talk more about it?",
+        "That sounds tough. You're doing your best 🌿",
+        "Try taking a deep breath 🧘",
+        "I'm here for you. Want a small suggestion?",
+	      "Everything's going to be alright"
+      ];
+
+      bot.innerText = replies[Math.floor(Math.random() * replies.length)];
+      chat.appendChild(bot);
+      chat.scrollTop = chat.scrollHeight;
+    }, 500);
+
+    input.value = "";
+  }
+
+  // SELECT DOC
+  function selectDoc(name) {
+    document.getElementById("selectedDoc").innerText = name;
+  }
+</script>
+<div id="notification" class="fixed top-5 right-5 bg-green-500 text-white px-6 py-3 rounded-xl shadow-lg hidden">
+  ✅ Booking Confirmed!
+</div>
+</body>
+</html>
